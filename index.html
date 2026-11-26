@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TYPE RANGERZ ต้นแบบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: สนุก ตื่นเต้น แบบเกมผจญภัยสำหรับนักเรียน ม.3 แต่ตัวหนังสืออ่านง่าย
+   IDEA: ตู้เกมอาร์เคดพกพา หน้าจอเป็นฉากประเทศ ใต้จอเป็นแป้นพิมพ์จริง
+   PICTURE: ฉาก SVG ของแต่ละประเทศ มีเรนเจอร์วิ่งตามความคืบหน้า คำที่ต้องพิมพ์อยู่กลางฉาก
+   COLOUR and TYPE: ตัวเครื่องสีหมึกเข้ม สีหลักแดงชมพู #ff3d5a ฉากใช้สีของแต่ละประเทศ; Mitr + Sarabun
+   LAYOUT: แถบบนมีโลโก้กับเส้นทาง 5 ประเทศ จอเกม คีย์บอร์ด แผงสรุปผล */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#121016);--case:light-dark(#1d1b24,#24212c);--ink:light-dark(#1d1b24,#f1eef6);--soft:light-dark(#6b6575,#a9a2b5);--card:light-dark(#fff,#1c1a22);--line:light-dark(#e2ddd5,#34303d);--hot:#ff3d5a;--ok:#16b37e;--bad:#ff3d5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.logo{font:600 30px/1.05 Mitr,sans-serif;letter-spacing:.5px}.logo b{color:var(--hot)}
+.logo small{display:block;font:400 13px Sarabun,sans-serif;color:var(--soft);letter-spacing:0}
+.route{display:flex;flex-wrap:wrap;gap:6px}
+.stop{font:600 14px Mitr,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.stop[disabled]{opacity:.4;cursor:not-allowed}.stop.on{border-color:var(--hot);background:var(--hot);color:#fff}
+.stop:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #3de0ff;outline-offset:2px}
+.machine{background:var(--case);border-radius:22px;padding:14px;box-shadow:0 18px 40px -20px #0008}
+.screen{position:relative;border-radius:14px;overflow:hidden;height:clamp(300px,42vw,400px);background:#000}
+.screen svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;z-index:2}
+.pill{background:#0009;color:#fff;border-radius:10px;padding:5px 11px;font-size:14px;white-space:nowrap}
+.pill b{font-family:Mitr,sans-serif}
+.hearts svg{width:18px;height:18px;vertical-align:-3px;margin-right:2px}
+.word{position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);z-index:2;text-align:center;background:#fffffff0;color:#1d1b24;border-radius:18px;padding:12px 30px 14px;min-width:min(340px,86%);box-shadow:0 10px 30px -10px #0007}
+.word .t{font:600 clamp(40px,7vw,64px)/1.25 Sarabun,sans-serif}
+.dots{display:flex;justify-content:center;gap:5px;margin:2px 0 6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#d8d3cc}.dots i.d{background:var(--ok)}.dots i.x{background:var(--bad)}
+.typed{font:600 22px/1.4 Sarabun,sans-serif;min-height:31px;color:var(--ok)}.typed span{color:#fff;background:var(--bad);border-radius:4px;padding:0 2px}
+.next{font-size:15px;color:#4b4655}.next kbd{font:700 22px Sarabun,sans-serif;background:#1d1b24;color:#fff;border-radius:7px;padding:0 10px;margin:0 4px}
+.queue{font-size:14px;color:#6b6575;margin-top:4px}
+.word.shake{animation:sh .3s}@keyframes sh{25%{transform:translate(-53%,-58%)}75%{transform:translate(-47%,-58%)}}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;background:#ffd23d;color:#1d1b24;font-weight:700;border-radius:10px;padding:6px 14px;display:none;white-space:nowrap}
+.ov{position:absolute;inset:0;z-index:5;background:#120f18d9;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+.panel{max-width:560px;width:100%}
+.panel h2{font:600 clamp(26px,4vw,38px)/1.1 Mitr,sans-serif;margin:0 0 6px;text-wrap:balance}
+.panel p{margin:4px 0 10px;color:#ddd6e6}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.stats div{background:#ffffff14;border-radius:12px;padding:8px 14px}.stats b{display:block;font:600 26px Mitr,sans-serif}
+.stats span{font-size:13px;color:#c9c1d4}
+.coach{background:#fff;color:#1d1b24;border-radius:14px;padding:12px 16px;margin:10px 0;font-size:15px}
+.coach h3{margin:0 0 4px;font:600 17px Mitr,sans-serif;color:var(--hot)}.coach ul{margin:4px 0;padding-left:20px}
+.coach small{color:#6b6575;font-size:13px}
+.btn{font:600 17px Mitr,sans-serif;background:var(--hot);color:#fff;border:0;border-radius:12px;padding:10px 22px;min-height:44px;cursor:pointer;margin:4px 6px 0 0}
+.btn.ghost{background:#ffffff22}
+input.name{font:16px Sarabun,sans-serif;padding:10px 12px;border-radius:10px;border:0;width:100%;max-width:320px;min-height:44px}
+.kb{margin-top:14px;display:grid;gap:5px;user-select:none}
+.row{display:flex;gap:5px}
+.k{flex:1 1 0;position:relative;height:clamp(34px,4.6vw,50px);border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 clamp(14px,2vw,21px) Sarabun,sans-serif;color:#1d1b24;border-bottom:3px solid #0004;transition:transform .08s}
+.k sup{position:absolute;top:2px;right:5px;font-size:clamp(9px,1.1vw,12px);font-weight:400;opacity:.75}
+.k.w15{flex-grow:1.5}.k.w18{flex-grow:1.8}.k.w23{flex-grow:2.3}.k.sp{flex-grow:7}
+.f0,.f7{background:#ffb0c0}.f1,.f6{background:#ffd98a}.f2,.f5{background:#a9e9c8}.f3,.f4{background:#a8d8ff}.fx{background:#cfcad6}
+.k.home::after{content:"";position:absolute;bottom:5px;width:12px;height:2px;background:#1d1b24}
+.k.go{outline:4px solid #fff;box-shadow:0 0 0 7px var(--hot);transform:translateY(-2px);z-index:1}
+.k.hit{background:var(--ok)!important;color:#fff}.k.miss{background:var(--bad)!important;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:#c9c1d4}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.band{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.band h2{font:600 22px Mitr,sans-serif;margin:0 0 4px}
+.band p{margin:0 0 10px;color:var(--soft);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.lbhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.seg button{font:600 15px Mitr,sans-serif;border:0;background:none;color:var(--ink);border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--hot);color:#fff}
+.lb tr.me td{background:color-mix(in srgb,var(--hot) 14%,transparent);font-weight:700}
+.lb td.r{font:600 17px Mitr,sans-serif}.lb tr:nth-child(1) td.r{color:#e0a100}.lb tr:nth-child(2) td.r{color:#8d97a5}.lb tr:nth-child(3) td.r{color:#c0773a}
+.send{font-size:14px;color:#c9c1d4;margin:4px 0}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+@keyframes bob{50%{transform:translateY(-4px)}}#rg{animation:bob .5s infinite}
+@media(prefers-reduced-motion:reduce){#rg,.word.shake{animation:none}.k{transition:none}}
+@media(max-width:600px){.logo{font-size:24px}.word{padding:10px 16px}.hud .pill{font-size:12px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">TYPE <b>RANGERZ</b><small>เกมฝึกพิมพ์สัมผัสภาษาไทย · ต้นแบบสำหรับ ม.3/1</small></div>
+  <nav class="route" id="route" aria-label="เลือกด่าน"></nav>
+</header>
+
+<div class="machine">
+  <div class="screen" id="screen">
+    <svg class="scene" id="scene" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="hud">
+      <span class="pill" id="hLv"></span>
+      <span class="pill hearts" id="hHp"></span>
+      <span class="pill">คำที่ <b id="hProg">0/10</b></span>
+      <span class="pill"><b id="hCpm">0</b> ตัว/นาที · แม่นยำ <b id="hAcc">100</b>%</span>
+    </div>
+    <div class="word" id="word">
+      <div class="t" id="wT"></div>
+      <div class="dots" id="wDots"></div>
+      <div class="typed" id="wTy" aria-live="polite"></div>
+      <div class="next" id="wNext"></div>
+      <div class="queue" id="wQ"></div>
+    </div>
+    <div class="toast" id="toast">เปลี่ยนแป้นพิมพ์เป็นภาษาไทยก่อนนะ (กดปุ่ม ~ หรือ Alt+Shift)</div>
+    <div class="ov" id="ov"><div class="panel" id="panel"></div></div>
+  </div>
+  <div class="kb" id="kb"></div>
+  <div class="legend">
+    <span><i style="background:#ffb0c0"></i>นิ้วก้อย</span><span><i style="background:#ffd98a"></i>นิ้วนาง</span>
+    <span><i style="background:#a9e9c8"></i>นิ้วกลาง</span><span><i style="background:#a8d8ff"></i>นิ้วชี้</span>
+    <span>ขีดใต้ปุ่ม ด กับ ่ คือปุ่มวางนิ้วชี้ (ปุ่มนูน)</span>
+  </div>
+</div>
+
+<section class="band">
+  <div class="lbhead">
+    <div><h2>ตารางอันดับ ม.3/1</h2><p id="lbInfo">กำลังโหลดอันดับ…</p></div>
+    <div class="seg" role="group" aria-label="เรียงอันดับ">
+      <button class="on" data-s="rank">อันดับรวม</button><button data-s="gain">พัฒนาการ</button><button data-s="refresh" aria-label="โหลดอันดับใหม่">↻</button>
+    </div>
+  </div>
+  <table class="lb"><thead><tr><th class="n">#</th><th>ผู้เล่น</th><th class="n">ด่านที่ผ่าน</th><th class="n">ดาว</th><th class="n">ความเร็วสุทธิ</th><th class="n">พัฒนาการ</th></tr></thead><tbody id="lb"></tbody></table>
+  <p class="note">ความเร็วสุทธิ = ตัวอักษรต่อนาที × ความแม่นยำ เฉลี่ยจากด่านที่ผ่าน · พัฒนาการ = ความเร็วสุทธิที่เพิ่มขึ้นจากครั้งแรกที่ผ่านแต่ละด่าน · อัปเดตเองทุก 30 วินาที</p>
+</section>
+
+<section class="band">
+  <h2>สรุปผลของผู้เล่น</h2>
+  <p id="who">ยังไม่ได้ใส่ชื่อ</p>
+  <table><thead><tr><th>ด่าน</th><th class="n">ตัว/นาที</th><th class="n">คำ/นาที</th><th class="n">แม่นยำ</th><th class="n">ดาว</th><th class="n">เล่น</th></tr></thead><tbody id="sum"></tbody></table>
+  <button class="btn" id="copy" style="margin-top:12px">คัดลอกผลเป็นข้อความ</button>
+  <button class="btn ghost" id="reset" style="margin-top:12px;background:var(--line);color:var(--ink)">ล้างผลทั้งหมด</button>
+  <p class="note">คำ/นาที คิดจาก 5 ตัวอักษร = 1 คำ (ปรับให้ตรงกับเกณฑ์ในงานวิจัยได้) · ผลเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น · ต้นแบบนี้ต้องใช้คีย์บอร์ดจริง</p>
+</section>
+</div>
+
+<script>
+{
+const ROWS=[
+[['Backquote','_','%'],['Digit1','ๅ','+'],['Digit2','/','๑'],['Digit3','-','๒'],['Digit4','ภ','๓'],['Digit5','ถ','๔'],['Digit6','ุ','ู'],['Digit7','ึ','฿'],['Digit8','ค','๕'],['Digit9','ต','๖'],['Digit0','จ','๗'],['Minus','ข','๘'],['Equal','ช','๙']],
+[['KeyQ','ๆ','๐'],['KeyW','ไ','"'],['KeyE','ำ','ฎ'],['KeyR','พ','ฑ'],['KeyT','ะ','ธ'],['KeyY','ั','ํ'],['KeyU','ี','๊'],['KeyI','ร','ณ'],['KeyO','น','ฯ'],['KeyP','ย','ญ'],['BracketLeft','บ','ฐ'],['BracketRight','ล',','],['Backslash','ฃ','ฅ']],
+[['KeyA','ฟ','ฤ'],['KeyS','ห','ฆ'],['KeyD','ก','ฏ'],['KeyF','ด','โ'],['KeyG','เ','ฌ'],['KeyH','้','็'],['KeyJ','่','๋'],['KeyK','า','ษ'],['KeyL','ส','ศ'],['Semicolon','ว','ซ'],['Quote','ง','.']],
+[['KeyZ','ผ','('],['KeyX','ป',')'],['KeyC','แ','ฉ'],['KeyV','อ','ฮ'],['KeyB','ิ','ฺ'],['KeyN','ื','์'],['KeyM','ท','?'],['Comma','ม','ฒ'],['Period','ใ','ฬ'],['Slash','ฝ','ฦ']]];
+const FG=[[0,0,1,2,3,3,4,4,5,6,7,7,7],[0,1,2,3,3,4,4,5,6,7,7,7,7],[0,1,2,3,3,4,4,5,6,7,7],[0,1,2,3,3,4,4,5,6,7]];
+const FN=['นิ้วก้อยซ้าย','นิ้วนางซ้าย','นิ้วกลางซ้าย','นิ้วชี้ซ้าย','นิ้วชี้ขวา','นิ้วกลางขวา','นิ้วนางขวา','นิ้วก้อยขวา'];
+const RN=['แถวตัวเลข','แถวบน','แถวเหย้า','แถวล่าง'];
+const MAP={};
+ROWS.forEach((r,ri)=>r.forEach((k,ci)=>{const f=FG[ri][ci];MAP[k[1]]={code:k[0],sh:false,f,ri};MAP[k[2]]={code:k[0],sh:true,f,ri}}));
+const MARK=/[ัิ-ฺ็-๎]/;
+const show=c=>MARK.test(c)?'◌'+c:c;
+
+const LV=[
+{n:'ไทย',t:'ด่าน 1 · กรุงเทพฯ',topic:'แป้นเหย้า',hint:'วางนิ้วที่ ฟ ห ก ด และ ่ า ส ว',sky:['#ffcf6b','#ff8a4c'],g:'#7a4a2c',
+ w:['กา','ดา','หา','สา','วา','ว่า','หก','กด','สด','เกา','เดา','เสา','งา','ดาว','สาว','กาว','หาว','ส่ง']},
+{n:'ญี่ปุ่น',t:'ด่าน 2 · โตเกียว',topic:'แถวบน',hint:'เอื้อมนิ้วขึ้นแถวบนแล้วกลับมาที่แป้นเหย้า',sky:['#ffd1dc','#ff7d9c'],g:'#3d5a40',
+ w:['นา','ยา','พี่','ไร','นำ','รำ','บน','ยาว','ราว','นาน','ลาน','บาน','รัก','ยัง','ไก่','ไหน','เรา','เรียน','บ้าน','ร้าน']},
+{n:'ฝรั่งเศส',t:'ด่าน 3 · ปารีส',topic:'แถวล่าง',hint:'งอนิ้วลงแถวล่าง ข้อมือนิ่ง',sky:['#bfe6ff','#5fb2f0'],g:'#4f6b3a',
+ w:['แมว','ปาก','ผม','ฝน','ทาง','มาก','อิ่ม','ปิด','มีด','แก้ว','ใส','ใหม่','ผิว','ทอง','มือ','ลืม','ปืน']},
+{n:'อียิปต์',t:'ด่าน 4 · ไคโร',topic:'แถวตัวเลข',hint:'เอื้อมนิ้วขึ้นสองแถว ใช้นิ้วให้ตรงสี',sky:['#ffe8a8','#f2b14e'],g:'#c9893f',
+ w:['ถุง','คน','ตา','จาน','ขา','ชา','ครู','ขึ้น','ถึง','ต้น','จับ','ช้าง','ความ','คุณ','ข้าว','ภาพ']},
+{n:'อเมริกา',t:'ด่าน 5 · นิวยอร์ก',topic:'ปุ่ม Shift',hint:'กด Shift ด้วยนิ้วก้อยมือฝั่งตรงข้ามกับตัวอักษร',sky:['#2b2f5c','#7a4fa0'],g:'#23253f',
+ w:['โลก','ซน','ศิลปะ','ธนาคาร','ฉลาด','ซ่อม','ฮีโร่','โอกาส','ธรรมชาติ','เศรษฐี','โรงเรียน','เธอ']}];
+const PER=10, MAXERR=3;
+// ===== ตั้งค่าการเชื่อม Google Sheets =====
+const API='https://script.google.com/macros/s/AKfycbxz6pa7X5arbD1wXqtkpE7zRiDzlizqsle28Rt3__hj5qjsp-xrPad5a_uhFaKsZlhtgg/exec';
+const CODE='M31-RANGERZ'; // ต้องตรงกับ CLASS_CODE ในสคริปต์
+
+const $=id=>document.getElementById(id);
+let S={name:'',unl:1,best:{},plays:{}};
+try{const s=JSON.parse(localStorage.getItem('trz1'));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('trz1',JSON.stringify(S))}catch(e){}};
+
+let L=0,G=null,tick=null;
+
+// keyboard
+$('kb').innerHTML=ROWS.map((r,ri)=>{
+  const pre=['','<div class="k fx w15">Tab</div>','<div class="k fx w18">Caps</div>','<div class="k fx w23" id="ShiftLeft">Shift</div>'][ri];
+  const post=['<div class="k fx w18" id="Backspace">⌫ ลบ</div>','','<div class="k fx w18">Enter</div>','<div class="k fx w23" id="ShiftRight">Shift</div>'][ri];
+  return '<div class="row">'+pre+r.map((k,ci)=>`<div class="k f${FG[ri][ci]}${k[0]==='KeyF'||k[0]==='KeyJ'?' home':''}" id="${k[0]}"><sup>${show(k[2])}</sup>${show(k[1])}</div>`).join('')+post+'</div>';
+}).join('')+'<div class="row"><div class="k fx sp">Space</div></div>';
+
+// scenes
+const ranger='<g id="rgw"><g id="rg"><rect x="-11" y="-36" width="22" height="25" rx="7" fill="#ff3d5a"/><rect x="-11" y="-24" width="22" height="4" fill="#fff"/><circle cx="0" cy="-47" r="12" fill="#ffd9b8"/><path d="M-13,-48a13,13 0 0 1 26,0z" fill="#1d1b24"/><rect x="-10" y="-51" width="20" height="6" rx="3" fill="#3de0ff"/><rect x="-10" y="-12" width="8" height="13" rx="2" fill="#1d1b24"/><rect x="2" y="-12" width="8" height="13" rx="2" fill="#1d1b24"/></g></g>';
+const land=[
+`<rect x="560" y="200" width="150" height="40" fill="#8f2d1e"/><polygon points="540,205 635,150 730,205" fill="#c8402a"/><polygon points="565,160 635,112 705,160" fill="#e0582f"/><polygon points="590,120 635,86 680,120" fill="#f07a37"/><polygon points="628,90 635,30 642,90" fill="#ffd23d"/><rect x="618" y="208" width="34" height="32" fill="#ffd23d"/><polygon points="80,240 120,150 160,240" fill="#e0582f" opacity=".55"/>`,
+`<polygon points="420,240 560,90 700,240" fill="#5e6f9e"/><polygon points="522,130 560,90 598,130 580,124 560,134 540,124" fill="#fff"/><g fill="#d62f2f"><rect x="120" y="120" width="130" height="12" rx="4"/><rect x="130" y="142" width="110" height="9"/><rect x="142" y="126" width="12" height="114"/><rect x="216" y="126" width="12" height="114"/></g><circle cx="720" cy="70" r="30" fill="#fff" opacity=".7"/>`,
+`<g fill="#5b5146"><polygon points="590,240 618,140 634,140 662,240 646,240 626,180 606,240"/><polygon points="612,150 622,70 630,70 640,150"/><rect x="608" y="150" width="36" height="7"/><rect x="598" y="188" width="56" height="8"/><polygon points="622,72 626,28 630,72"/></g><g fill="#fff" opacity=".85"><ellipse cx="160" cy="80" rx="50" ry="16"/><ellipse cx="360" cy="56" rx="38" ry="12"/></g>`,
+`<circle cx="160" cy="80" r="38" fill="#fff4c2"/><polygon points="460,240 580,110 700,240" fill="#e0a75a"/><polygon points="580,110 700,240 610,240" fill="#b97b37"/><polygon points="340,240 420,160 500,240" fill="#e7b46b"/><polygon points="420,160 500,240 440,240" fill="#c08440"/>`,
+`<g fill="#14152b">${[0,1,2,3,4,5,6,7,8,9].map(i=>{const h=[90,140,110,170,80,150,120,190,100,130][i];return `<rect x="${360+i*44}" y="${240-h}" width="40" height="${h}"/>`}).join('')}<polygon points="668,50 674,20 680,50"/></g><g fill="#ffd23d" opacity=".8">${Array.from({length:40},(_,i)=>`<rect x="${368+(i%10)*44+(i%3)*9}" y="${150+Math.floor(i/10)*18+(i%4)*6}" width="5" height="6"/>`).join('')}</g><g fill="#fff">${[[80,40],[200,70],[300,30],[150,110],[260,140]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2"/>`).join('')}</g>`];
+function scene(){
+  const v=LV[L];
+  $('scene').innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.sky[1]}"/><stop offset="1" stop-color="${v.sky[0]}"/></linearGradient></defs><rect width="800" height="300" fill="url(#sk)"/>${land[L]}<rect y="240" width="800" height="60" fill="${v.g}"/><rect y="240" width="800" height="5" fill="#fff" opacity=".25"/>${ranger}`;
+  moveRanger();
+}
+function moveRanger(){const p=G?G.wi/G.words.length:0;const r=$('rgw');if(r)r.setAttribute('transform',`translate(${50+p*640},242)`)}
+
+function route(){
+  $('route').innerHTML=LV.map((v,i)=>`<button class="stop${i===L?' on':''}" data-i="${i}" ${i>=S.unl?'disabled':''}>${i+1}. ${v.n}${S.best[i]?' '+'★'.repeat(S.best[i].stars):''}</button>`).join('');
+}
+$('route').addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b||b.disabled)return;L=+b.dataset.i;stop();scene();route();intro()});
+
+const heart=(on)=>`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${on?'#ff3d5a':'#ffffff40'}"/></svg>`;
+function hud(){
+  $('hLv').textContent=LV[L].t+' · '+LV[L].topic;
+  const left=G?MAXERR-G.wrong:MAXERR;
+  $('hHp').innerHTML=[0,1,2].map(i=>heart(i<left)).join('')+' ผิดได้อีก '+Math.max(left,0)+' คำ';
+  $('hProg').textContent=(G?Math.min(G.wi+1,G.words.length):0)+'/'+PER;
+  const m=G&&G.t0?(Date.now()-G.t0)/60000:0;
+  $('hCpm').textContent=m>0.02?Math.round(G.ok/m):0;
+  $('hAcc').textContent=G&&G.total?Math.round(G.ok/G.total*100):100;
+}
+function drawWord(){
+  if(!G){$('wT').textContent='พร้อมไหม?';$('wDots').innerHTML='';$('wTy').innerHTML='';$('wNext').textContent=LV[L].hint;$('wQ').textContent='';hl(null);return}
+  const w=G.words[G.wi],b=G.buf,ok=okLen(w,b);
+  $('wT').textContent=w;
+  $('wDots').innerHTML=[...w].map((c,i)=>`<i class="${i<ok?'d':i<b.length?'x':''}"></i>`).join('');
+  const ty=$('wTy');ty.textContent=b.slice(0,ok);
+  if(b.length>ok){const s=document.createElement('span');s.textContent=b.slice(ok);ty.appendChild(s)}
+  if(b.length>ok){
+    $('wNext').innerHTML='พิมพ์ผิด กด <kbd>⌫</kbd> Backspace ด้วยนิ้วก้อยขวา เพื่อลบ';hl({code:'Backspace'});
+  }else{
+    const c=w[ok],k=MAP[c];
+    $('wNext').innerHTML='ต่อไปกด <kbd></kbd> '+(k?FN[k.f]+(k.sh?' + Shift':''):'');
+    $('wNext').querySelector('kbd').textContent=show(c);
+    hl(k);
+  }
+  $('wQ').textContent=G.words.slice(G.wi+1,G.wi+4).join('  ·  ');
+}
+function okLen(w,b){let i=0;while(i<b.length&&b[i]===w[i])i++;return i}
+function hl(k){
+  document.querySelectorAll('.k.go').forEach(e=>e.classList.remove('go'));
+  if(!k||!$(k.code))return;$(k.code).classList.add('go');
+  if(k.sh)$(k.f<4?'ShiftRight':'ShiftLeft').classList.add('go');
+}
+function flash(code,cls){const e=$(code);if(!e)return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),180)}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+  G={words:shuffle(LV[L].w).slice(0,PER),wi:0,buf:'',fixes:0,wrong:0,ok:0,total:0,t0:0,err:{},slow:{},last:0};
+  $('ov').hidden=true;drawWord();hud();moveRanger();
+  clearInterval(tick);tick=setInterval(hud,500);
+}
+function stop(){clearInterval(tick);G=null}
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(!$('ov').hidden){if(e.key==='Enter'){const b=$('panel').querySelector('[data-go]');if(b){e.preventDefault();b.click()}}return}
+  if(!G||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Backspace'){
+    e.preventDefault();
+    if(G.buf){G.buf=G.buf.slice(0,-1);G.fixes++;flash('Backspace','hit');G.last=Date.now()}
+    drawWord();return;
+  }
+  if(e.key.length!==1)return;
+  e.preventDefault();
+  if(/[a-zA-Z]/.test(e.key)){const t=$('toast');t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2500);return}
+  const now=Date.now();if(!G.t0){G.t0=now;G.last=now}
+  const w=G.words[G.wi],ok=okLen(w,G.buf),want=w[ok];
+  if(G.buf.length>=w.length+5){flash('Backspace','miss');return}
+  G.total++;
+  if(G.buf.length===ok&&e.key===want){
+    G.ok++;flash(e.code,'hit');
+    const dt=now-G.last;if(ok>0&&dt>1500)G.slow[want]=(G.slow[want]||0)+1;G.last=now;
+    G.buf+=e.key;
+    if(G.buf===w){G.wi++;G.buf='';G.wordBad=false;moveRanger();if(G.wi>=G.words.length)return finish(true)}
+  }else{
+    G.buf+=e.key;G.last=now;
+    if(G.buf.length-1===ok&&want)G.err[want]=(G.err[want]||0)+1;
+    flash(e.code,'miss');
+    const el=$('word');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    if(!G.wordBad){G.wordBad=true;G.wrong++;if(G.wrong>MAXERR){hud();return finish(false)}}
+  }
+  drawWord();hud();
+});
+
+function result(){
+  const m=Math.max((Date.now()-G.t0)/60000,0.01);
+  const cpm=Math.round(G.ok/m),acc=G.total?Math.round(G.ok/G.total*100):0;
+  return {cpm,wpm:Math.round(cpm/5),acc,wrong:G.wrong,fixes:G.fixes};
+}
+function coach(r,pass,prev){
+  const tips=[];
+  const errs=Object.entries(G.err).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(errs.length){
+    const f={},row={};let sh=0;
+    errs.forEach(([c,n])=>{const k=MAP[c];if(!k)return;f[k.f]=(f[k.f]||0)+n;row[k.ri]=(row[k.ri]||0)+n;if(k.sh)sh+=n});
+    const tf=Object.entries(f).sort((a,b)=>b[1]-a[1])[0],tr=Object.entries(row).sort((a,b)=>b[1]-a[1])[0];
+    tips.push(`ปุ่มที่พลาดบ่อย: ${errs.map(([c,n])=>show(c)+' ('+n+' ครั้ง)').join(', ')}`);
+    if(tf)tips.push(`${FN[tf[0]]} พลาดมากที่สุด โดยเฉพาะ${RN[tr[0]]} ลองมองปุ่มสีเดียวกับนิ้วนี้บนแป้นพิมพ์จอ แล้วฝึก: ${errs.map(([c])=>Array(4).fill(c).join(' ')).join('  ')}`);
+    if(sh)tips.push('มีการพลาดตัวที่ต้องกด Shift ให้กด Shift ด้วยนิ้วก้อยมือฝั่งตรงข้ามกับตัวอักษร ค้างไว้ แล้วค่อยกดตัวอักษร');
+  }else tips.push('ไม่พลาดเลยสักปุ่ม เยี่ยมมาก');
+  const sl=Object.entries(G.slow).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  if(sl.length)tips.push(`ยังลังเลนานกับปุ่ม ${sl.map(([c])=>show(c)).join(', ')} ลองจำตำแหน่งปุ่มนี้โดยไม่ก้มดูคีย์บอร์ด`);
+  if(r.acc<85)tips.push('ความแม่นยำยังต่ำกว่า 85% พิมพ์ช้าลงนิดหนึ่ง ความแม่นยำสำคัญกว่าความเร็ว');
+  else if(r.acc>=95&&pass)tips.push('ความแม่นยำดีมากแล้ว รอบหน้าลองเร่งความเร็วขึ้น');
+  if(prev)tips.push(r.cpm>=prev.cpm?`เร็วขึ้นจากสถิติเดิม ${r.cpm-prev.cpm} ตัว/นาที`:`ยังช้ากว่าสถิติเดิม ${prev.cpm-r.cpm} ตัว/นาที ไม่เป็นไร ค่อย ๆ ฝึก`);
+  return `<div class="coach"><h3>โค้ชเรนเจอร์</h3><ul>${tips.map(t=>'<li>'+t+'</li>').join('')}</ul><small>ต้นแบบนี้วิเคราะห์ผลด้วยกฎที่ตั้งไว้ ยังไม่ได้เชื่อมกับ AI จริง</small></div>`;
+}
+function finish(pass){
+  clearInterval(tick);hl(null);
+  const r=result(),prev=S.best[L];
+  S.plays[L]=(S.plays[L]||0)+1;
+  const stars=pass?(r.acc>=95?3:r.acc>=85?2:1):0;
+  if(pass){if(!prev||r.cpm>prev.cpm||stars>prev.stars)S.best[L]={cpm:Math.max(r.cpm,prev?prev.cpm:0),wpm:Math.max(r.wpm,prev?prev.wpm:0),acc:Math.max(r.acc,prev?prev.acc:0),stars:Math.max(stars,prev?prev.stars:0)};if(S.unl<L+2)S.unl=Math.min(L+2,LV.length)}
+  save();
+  const fb=coach(r,pass,prev);
+  const last=L===LV.length-1;
+  $('panel').innerHTML=`<h2>${pass?(last?'ถึงอันดับหนึ่งแล้ว!':'ผ่าน'+LV[L].t.split('·')[1]+' แล้ว'):'พลาดเกิน 3 คำ ลองด่านนี้ใหม่'}</h2>
+   <p>${pass?'★'.repeat(stars)+'☆'.repeat(3-stars):'หัวใจหมดแล้ว ตั้งสมาธิแล้วเริ่มใหม่ได้เลย'}</p>
+   <div class="stats"><div><b>${r.cpm}</b><span>ตัวอักษร/นาที</span></div><div><b>${r.wpm}</b><span>คำ/นาที</span></div><div><b>${r.acc}%</b><span>ความแม่นยำ</span></div><div><b>${r.wrong}</b><span>คำที่พิมพ์ผิด</span></div><div><b>${r.fixes}</b><span>ครั้งที่กดลบ</span></div></div>
+   <p class="send" id="sendSt">กำลังส่งผลเข้าตารางอันดับ…</p>
+   ${fb}
+   ${pass&&!last?`<button class="btn" data-go="next">ไปประเทศต่อไป (Enter)</button><button class="btn ghost" data-go2="again">เล่นด่านนี้อีกครั้ง</button>`:`<button class="btn" data-go="again">${pass?'เล่นอีกครั้ง':'เริ่มด่านนี้ใหม่'} (Enter)</button>`}`;
+  const errs=Object.entries(G.err).sort((a,b)=>b[1]-a[1]).map(([c,n])=>c+'×'+n).join(' ');
+  $('ov').hidden=false;G=null;route();table();drawWord();hud();
+  submit({code:CODE,player:S.name,level:L+1,pass,cpm:r.cpm,wpm:r.wpm,acc:r.acc,wrong:r.wrong,fixes:r.fixes,stars,errors:errs});
+}
+
+// ===== ส่งผลและตารางอันดับ =====
+let Q=[];try{Q=JSON.parse(localStorage.getItem('trzq'))||[]}catch(e){}
+const saveQ=()=>{try{localStorage.setItem('trzq',JSON.stringify(Q))}catch(e){}};
+async function post(d){
+  const res=await fetch(API,{method:'POST',body:JSON.stringify(d)}); // text/plain ไม่ต้อง preflight
+  const j=await res.json();if(!j.ok)throw new Error(j.error);
+}
+async function submit(d){
+  Q.push(d);saveQ();
+  const st=()=>$('sendSt');
+  try{
+    while(Q.length){await post(Q[0]);Q.shift();saveQ()}
+    if(st())st().textContent='ส่งผลเข้าตารางอันดับแล้ว';
+    loadLb();
+  }catch(e){
+    if(st())st().textContent='ยังส่งผลไม่ได้ (เน็ตหรือเซิร์ฟเวอร์มีปัญหา) เกมจะลองส่งใหม่อัตโนมัติ เล่นต่อได้เลย';
+  }
+}
+let LB=[],sortBy='rank',lbBusy=false;
+async function loadLb(){
+  if(lbBusy)return;lbBusy=true;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  try{
+    if(Q.length){try{while(Q.length){await post(Q[0]);Q.shift();saveQ()}}catch(e){}}
+    const res=await fetch(API+'?code='+encodeURIComponent(CODE),{signal:ctl.signal});
+    const j=await res.json();if(!j.ok)throw new Error(j.error);
+    LB=Array.isArray(j.board)?j.board:[];
+    $('lbInfo').textContent=LB.length?`${LB.length} คน · อัปเดตล่าสุด ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`:'ยังไม่มีใครผ่านด่าน มาเป็นคนแรกกันเลย';
+    drawLb();
+  }catch(e){
+    $('lbInfo').textContent='โหลดตารางอันดับไม่ได้ ตรวจสอบอินเทอร์เน็ต หรือเปิดเกมจากเว็บที่ติดตั้งไว้'+(Q.length?` · มีผลรอส่ง ${Q.length} รายการ`:'');
+  }finally{clearTimeout(to);lbBusy=false}
+}
+function drawLb(){
+  const rows=LB.slice();
+  if(sortBy==='gain')rows.sort((a,b)=>(b.gain||0)-(a.gain||0)||(b.net||0)-(a.net||0));
+  const tb=$('lb');tb.textContent='';
+  rows.slice(0,40).forEach((p,i)=>{
+    const tr=document.createElement('tr');if(p.player===S.name)tr.className='me';
+    [[i+1,'n r'],[p.player,''],[p.passed,'n'],[p.stars,'n'],[(p.net||0)+' ตัว/นาที','n'],[((p.gain||0)>0?'+':'')+(p.gain||0),'n']].forEach(([v,c])=>{
+      const td=document.createElement('td');td.className=c;td.textContent=String(v??'');tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+document.querySelector('.seg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s==='refresh'){loadLb();return}
+  sortBy=b.dataset.s;document.querySelectorAll('.seg button[data-s=rank],.seg button[data-s=gain]').forEach(x=>x.classList.toggle('on',x===b));drawLb();
+});
+loadLb();setInterval(()=>{if(!G)loadLb()},30000);
+$('panel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.go||b.dataset.go2;
+  if(a==='name'){const v=$('nm').value.trim();if(!v){$('nm').focus();return}S.name=v;save();table();intro();return}
+  if(a==='next'){L++;scene();route()}
+  if(a==='start'||a==='again'||a==='next')start();
+});
+function intro(){
+  stop();drawWord();hud();
+  if(!S.name){
+    $('panel').innerHTML=`<h2>ยินดีต้อนรับสู่ TYPE RANGERZ</h2><p>ภารกิจ: เดินทางผ่าน 5 ประเทศด้วยการพิมพ์สัมผัสภาษาไทย ไปให้ถึงอันดับหนึ่ง แต่ละด่านพิมพ์ 10 คำ พิมพ์ผิดได้ไม่เกิน 3 คำ</p><label for="nm">ชื่อเรนเจอร์: เลขที่ ตามด้วยชื่อเล่น (ห้ามใช้ชื่อจริง)</label><br><input class="name" id="nm" maxlength="30" placeholder="เช่น 12 ต้นกล้า"><br><button class="btn" data-go="name">ตั้งชื่อแล้วเริ่ม</button>`;
+    $('ov').hidden=false;setTimeout(()=>{const n=$('nm');if(n){n.focus();n.addEventListener('keydown',ev=>{if(ev.key==='Enter')$('panel').querySelector('[data-go=name]').click()})}},50);return;
+  }
+  const v=LV[L];
+  $('panel').innerHTML=`<h2>${v.t}</h2><p>บทเรียน: <b>${v.topic}</b> · ${v.hint}</p><p>พิมพ์ทีละตัวตามคำที่ขึ้นบนจอ ปุ่มที่ต้องกดจะมีกรอบแดงบนแป้นพิมพ์ สีของปุ่มบอกว่าใช้นิ้วไหน ถ้าพิมพ์ผิดให้กด Backspace ลบแล้วพิมพ์ใหม่ แต่คำที่เคยพิมพ์ผิดจะนับเป็นคำผิด 1 คำ แม้จะลบแก้แล้วก็ตาม ผิดเกิน 3 คำต้องเริ่มด่านใหม่</p><button class="btn" data-go="start">เริ่มด่าน (Enter)</button>`;
+  $('ov').hidden=false;
+}
+function table(){
+  $('who').textContent=S.name?'เรนเจอร์: '+S.name:'ยังไม่ได้ใส่ชื่อ';
+  $('sum').innerHTML=LV.map((v,i)=>{const b=S.best[i];return `<tr><td>${v.t}</td><td class="n">${b?b.cpm:'–'}</td><td class="n">${b?b.wpm:'–'}</td><td class="n">${b?b.acc+'%':'–'}</td><td class="n">${b?'★'.repeat(b.stars):'–'}</td><td class="n">${S.plays[i]||0} ครั้ง</td></tr>`}).join('');
+  $('who').textContent=S.name?'เรนเจอร์: '+S.name:'ยังไม่ได้ใส่ชื่อ';
+}
+$('copy').addEventListener('click',async()=>{
+  const txt=['ชื่อ\tด่าน\tตัว/นาที\tคำ/นาที\tแม่นยำ\tดาว\tจำนวนครั้ง'].concat(LV.map((v,i)=>{const b=S.best[i]||{};return [S.name,v.t,b.cpm??'',b.wpm??'',b.acc??'',b.stars??'',S.plays[i]||0].join('\t')})).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='คัดลอกแล้ว วางใน Excel ได้เลย'}catch(e){$('copy').textContent='คัดลอกไม่ได้ในหน้าต่างนี้'}
+  setTimeout(()=>$('copy').textContent='คัดลอกผลเป็นข้อความ',2500);
+});
+let armed=false;
+$('reset').addEventListener('click',()=>{
+  if(!armed){armed=true;$('reset').textContent='กดอีกครั้งเพื่อยืนยันการล้าง';setTimeout(()=>{armed=false;$('reset').textContent='ล้างผลทั้งหมด'},3000);return}
+  S={name:'',unl:1,best:{},plays:{}};save();L=0;armed=false;$('reset').textContent='ล้างผลทั้งหมด';scene();route();table();intro();
+});
+scene();route();table();intro();
+}
+</script>
+</body>
+</html>
